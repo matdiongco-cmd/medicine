@@ -29,7 +29,7 @@
         // 1. Initialize Supabase
         const SUPABASE_URL = 'https://supabase.com/dashboard/org/acztbkghipyxpqlychav';
         const SUPABASE_ANON_KEY = 'sb_publishable_GJJfZlfaF_G5MVyttMYd1Q_NjP3HAHv';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const form = document.getElementById('expense-form');
         const list = document.getElementById('expense-list');
