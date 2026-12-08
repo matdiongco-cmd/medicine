@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supabase Expense Tracker</title>
-    <!-- Load Supabase JS via CDN -->
-    <script src="https://jsdelivr.net"></script>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
         form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
@@ -25,24 +23,32 @@
 
     <ul id="expense-list">Loading...</ul>
 
-    <script>
-        // 1. Initialize Supabase
-        const SUPABASE_URL = 'https://supabase.com/dashboard/org/acztbkghipyxpqlychav';
-        const SUPABASE_ANON_KEY = 'sb_publishable_GJJfZlfaF_G5MVyttMYd1Q_NjP3HAHv';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    <!-- Notice type="module" here -->
+    <script type="module">
+        // Import createClient directly via ESM
+        import { createClient } from 'https://esm.sh';
+
+        const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+        const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const form = document.getElementById('expense-form');
         const list = document.getElementById('expense-list');
 
-        // 2. Fetch and display data from PostgreSQL
         async function loadExpenses() {
-            const { data, error } = await supabase
+            const { data, error } = await db
                 .from('expenses')
                 .select('*')
                 .order('created_at', { ascending: false });
 
             if (error) {
                 console.error('Error fetching:', error);
+                list.innerHTML = `<li style="color:red;">Error: ${error.message}</li>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                list.innerHTML = '<li>No expenses yet. Add one above!</li>';
                 return;
             }
 
@@ -54,18 +60,17 @@
             `).join('');
         }
 
-        // 3. Insert new data into PostgreSQL
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const item_name = document.getElementById('item').value;
             const amount = document.getElementById('amount').value;
 
-            const { error } = await supabase
+            const { error } = await db
                 .from('expenses')
                 .insert([{ item_name, amount }]);
 
             if (error) {
-                alert('Error adding expense!');
+                alert('Error: ' + error.message);
                 console.error(error);
             } else {
                 form.reset();
@@ -73,7 +78,6 @@
             }
         });
 
-        // Initial load
         loadExpenses();
     </script>
 </body>
