@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supabase Expense Tracker</title>
+    <!-- Using unpkg instead of jsdelivr -->
+    <script src="https://unpkg.com"></script>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
         form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
@@ -23,14 +25,12 @@
 
     <ul id="expense-list">Loading...</ul>
 
-    <!-- Notice type="module" here -->
-    <script type="module">
-        // Import createClient directly via ESM
-        import { createClient } from 'https://jsdelivr.net';
-
+    <script>
         const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
         const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-        const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // Use 'db' so it doesn't clash with window.supabase
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const form = document.getElementById('expense-form');
         const list = document.getElementById('expense-list');
